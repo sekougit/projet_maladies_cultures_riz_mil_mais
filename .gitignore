@@ -1,0 +1,21 @@
+# Environnements Python
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Données (trop volumineuses pour Git) : on garde seulement la structure
+data/*/*
+!data/*/.gitkeep
+
+# Modèles et points de contrôle (plusieurs dizaines de Mo)
+models/*.keras
+results/*/checkpoints/*
+!results/*/checkpoints/.gitkeep
+
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini

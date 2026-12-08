@@ -1,0 +1,16 @@
+# Blueprint Render : https://render.com/docs/blueprint-spec
+# Les modèles (.keras, exclus de Git) sont lus directement depuis leurs liens Google Drive au premier diagnostic,
+# à partir des liens de models/liens_modeles.json (ou des variables MODELE_URL_MAIS / _RIZ / _MIL).
+services:
+  - type: web
+    name: diagnostic-maladies-cultures
+    runtime: python
+    plan: standard            # 2 Go de RAM : nécessaire pour TensorFlow (512 Mo = arrêt faute de mémoire)
+    buildCommand: pip install -r requirements-deploy.txt
+    startCommand: gunicorn --chdir app app:server --workers 1 --threads 2 --timeout 180 --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: TF_CPP_MIN_LOG_LEVEL
+        value: "2"

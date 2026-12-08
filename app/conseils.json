@@ -1,0 +1,166 @@
+{
+  "_avertissement": "Conseils généraux de lutte intégrée, à titre indicatif. Ils ne remplacent pas l'avis d'un agent technique ou d'un phytopathologiste. Pour tout traitement chimique, utiliser uniquement des produits homologués et suivre l'étiquette.",
+  "mais": {
+    "Blight": {
+      "nom": "Helminthosporiose du nord (Northern Leaf Blight)",
+      "agent": "Exserohilum turcicum (champignon)",
+      "symptomes": "Grandes lésions allongées gris-vert à brunes, en forme de cigare, sur les feuilles.",
+      "conseils": [
+        "Utiliser des variétés tolérantes ou résistantes.",
+        "Pratiquer la rotation des cultures (éviter maïs sur maïs).",
+        "Enfouir ou détruire les résidus de culture infectés après la récolte.",
+        "Éviter les densités de semis excessives qui maintiennent l'humidité du feuillage.",
+        "En cas d'attaque précoce et forte, demander conseil sur un fongicide homologué."
+      ]
+    },
+    "Common_Rust": {
+      "nom": "Rouille commune",
+      "agent": "Puccinia sorghi (champignon)",
+      "symptomes": "Pustules brun-rouge pulvérulentes sur les deux faces des feuilles.",
+      "conseils": [
+        "Semer des variétés résistantes à la rouille.",
+        "Respecter les dates de semis recommandées pour éviter les périodes les plus favorables à la maladie.",
+        "Surveiller régulièrement les parcelles, surtout par temps frais et humide.",
+        "Un traitement fongicide n'est généralement justifié qu'en cas d'attaque précoce sur variété sensible."
+      ]
+    },
+    "Gray_Leaf_Spot": {
+      "nom": "Cercosporiose (Gray Leaf Spot)",
+      "agent": "Cercospora zeae-maydis (champignon)",
+      "symptomes": "Lésions rectangulaires grises à beige, limitées par les nervures.",
+      "conseils": [
+        "Choisir des variétés tolérantes.",
+        "Pratiquer la rotation et le travail du sol pour réduire les résidus infectés.",
+        "Favoriser l'aération de la culture (densité adaptée, désherbage).",
+        "Demander l'avis d'un technicien avant tout traitement fongicide."
+      ]
+    },
+    "Healthy": {
+      "nom": "Feuille saine",
+      "agent": "-",
+      "symptomes": "Aucun symptôme de maladie détecté.",
+      "conseils": [
+        "Poursuivre la surveillance régulière de la parcelle.",
+        "Maintenir de bonnes pratiques : semences certifiées, rotation, fertilisation équilibrée."
+      ]
+    }
+  },
+  "riz": {
+    "Blast": {
+      "nom": "Pyriculariose (Blast)",
+      "agent": "Magnaporthe oryzae (champignon)",
+      "symptomes": "Lésions en forme de losange à centre gris et bordure brune ; peut atteindre le cou de la panicule.",
+      "conseils": [
+        "Utiliser des variétés résistantes et des semences saines.",
+        "Éviter l'excès d'engrais azoté, qui favorise la maladie.",
+        "Maintenir une lame d'eau régulière en rizière irriguée.",
+        "Détruire les pailles et repousses infectées.",
+        "En cas de forte pression, consulter un technicien pour un fongicide homologué."
+      ]
+    },
+    "Brown spot": {
+      "nom": "Helminthosporiose brune (Brown spot)",
+      "agent": "Bipolaris oryzae (champignon)",
+      "symptomes": "Petites taches ovales brunes, souvent entourées d'un halo jaune.",
+      "conseils": [
+        "Corriger la fertilité du sol : la maladie est favorisée par les carences (potassium, silicium).",
+        "Utiliser des semences saines ou traitées.",
+        "Éviter le stress hydrique de la culture.",
+        "Choisir des variétés tolérantes."
+      ]
+    },
+    "Leaf smut": {
+      "nom": "Charbon foliaire (Leaf smut)",
+      "agent": "Entyloma oryzae (champignon)",
+      "symptomes": "Petites taches noires anguleuses, légèrement surélevées, sur les feuilles.",
+      "conseils": [
+        "Maladie généralement peu dommageable : surveiller son évolution.",
+        "Éviter l'excès d'azote.",
+        "Détruire les résidus de culture infectés."
+      ]
+    },
+    "Rice Tungro": {
+      "nom": "Tungro du riz",
+      "agent": "Complexe de virus transmis par des cicadelles (Nephotettix spp.)",
+      "symptomes": "Jaunissement à orangé des feuilles et rabougrissement des plants.",
+      "conseils": [
+        "Arracher et détruire les plants malades pour limiter la source de virus.",
+        "Lutter contre les cicadelles vectrices selon les recommandations locales.",
+        "Synchroniser les dates de semis dans la zone et éliminer les repousses.",
+        "Utiliser des variétés résistantes lorsqu'elles sont disponibles."
+      ]
+    },
+    "Sheath blight": {
+      "nom": "Rhizoctone de la gaine (Sheath blight)",
+      "agent": "Rhizoctonia solani (champignon)",
+      "symptomes": "Lésions ovales gris-vert à bordure brune sur les gaines, puis sur les feuilles.",
+      "conseils": [
+        "Éviter les densités de semis trop fortes et l'excès d'azote.",
+        "Détruire les résidus et les mauvaises herbes hôtes.",
+        "Drainer temporairement la parcelle si possible pour réduire l'humidité.",
+        "Consulter un technicien pour un éventuel fongicide homologué."
+      ]
+    },
+    "Healthy": {
+      "nom": "Feuille saine",
+      "agent": "-",
+      "symptomes": "Aucun symptôme de maladie détecté.",
+      "conseils": [
+        "Poursuivre la surveillance régulière de la rizière.",
+        "Maintenir une gestion équilibrée de l'eau et de la fertilisation."
+      ]
+    }
+  },
+  "mil": {
+    "PESGL_SCLPGR_Sclerospora graminicola": {
+      "nom": "Mildiou du mil",
+      "agent": "Sclerospora graminicola (oomycète)",
+      "symptomes": "Chlorose des feuilles, duvet blanchâtre à la face inférieure, déformation des épis (« épis feuillus »).",
+      "conseils": [
+        "Utiliser des semences saines et, si recommandé localement, traitées.",
+        "Semer des variétés résistantes.",
+        "Arracher et brûler les plants atteints dès les premiers symptômes.",
+        "Pratiquer la rotation des cultures."
+      ]
+    },
+    "PESGL_PYRISP_ Pyricularia sp": {
+      "nom": "Pyriculariose du mil",
+      "agent": "Pyricularia sp. (champignon)",
+      "symptomes": "Lésions elliptiques grisâtres à bordure brune sur les feuilles.",
+      "conseils": [
+        "Utiliser des variétés tolérantes.",
+        "Éviter l'excès d'azote.",
+        "Détruire les résidus de culture infectés."
+      ]
+    },
+    "PESGL_MOESBU_smut": {
+      "nom": "Charbon du mil",
+      "agent": "Moesziomyces bullatus (champignon)",
+      "symptomes": "Grains remplacés par des sores remplis de spores noires sur l'épi.",
+      "conseils": [
+        "Utiliser des semences saines.",
+        "Retirer et détruire les épis charbonnés avant la libération des spores.",
+        "Pratiquer la rotation des cultures."
+      ]
+    },
+    "PESGL_DRECRO_exserohilum rostratum": {
+      "nom": "Tache foliaire à Exserohilum",
+      "agent": "Exserohilum rostratum (champignon)",
+      "symptomes": "Taches foliaires allongées brunes à grisâtres.",
+      "conseils": [
+        "Détruire les résidus de culture infectés.",
+        "Éviter les semis trop denses.",
+        "Surveiller l'évolution et demander l'avis d'un technicien si l'attaque progresse."
+      ]
+    },
+    "PESGL_healthy leaves": {
+      "nom": "Feuille saine",
+      "agent": "-",
+      "symptomes": "Aucun symptôme de maladie détecté.",
+      "conseils": [
+        "Poursuivre la surveillance régulière de la parcelle.",
+        "Maintenir de bonnes pratiques : semences saines, rotation, fertilisation équilibrée."
+      ]
+    }
+  }
+}

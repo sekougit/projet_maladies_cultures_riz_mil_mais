@@ -1,0 +1,32 @@
+{
+  "culture": "riz",
+  "nom_culture": "Riz",
+  "modele": "ResNet50",
+  "architecture": "ResNet50",
+  "img_size": 300,
+  "couche_gradcam": "conv5_block3_out",
+  "classes": [
+    "Blast",
+    "Brown spot",
+    "Healthy",
+    "Leaf smut",
+    "Rice Tungro",
+    "Sheath blight"
+  ],
+  "metriques_test": {
+    "exactitude": 0.8891,
+    "precision_macro": 0.884,
+    "rappel_macro": 0.8811,
+    "f1_macro": 0.8821
+  },
+  "nb_images": {
+    "entrainement": 6851,
+    "validation": 1371,
+    "test": 1371
+  },
+  "sources_donnees": [
+    "Mendeley Data - RiceLeafDiseaseBD (DOI 10.17632/86s4jzj2m4.3)",
+    "Kaggle - Paddy Doctor (paddy-disease-classification), si fusionné"
+  ],
+  "date": "2026-12-08 11:02"
+}

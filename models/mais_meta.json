@@ -1,0 +1,29 @@
+{
+  "culture": "mais",
+  "nom_culture": "Maïs",
+  "modele": "ResNet50",
+  "architecture": "ResNet50",
+  "img_size": 224,
+  "couche_gradcam": "conv5_block3_out",
+  "classes": [
+    "Blight",
+    "Common_Rust",
+    "Gray_Leaf_Spot",
+    "Healthy"
+  ],
+  "metriques_test": {
+    "exactitude": 0.9596638655462185,
+    "precision_macro": 0.9458904013172812,
+    "rappel_macro": 0.953459379955191,
+    "f1_macro": 0.949342143267395
+  },
+  "nb_images": {
+    "entrainement": 2972,
+    "validation": 595,
+    "test": 595
+  },
+  "sources_donnees": [
+    "Kaggle - Corn or Maize Leaf Disease Dataset (Smaranjit Ghose), issu de PlantVillage et PlantDoc"
+  ],
+  "date": "2026-12-05 08:18"
+}

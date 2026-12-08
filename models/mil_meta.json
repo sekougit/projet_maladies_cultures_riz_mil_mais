@@ -1,0 +1,30 @@
+{
+  "culture": "mil",
+  "nom_culture": "Mil",
+  "modele": "VGG16_gele",
+  "architecture": "VGG16",
+  "img_size": 224,
+  "couche_gradcam": "block5_pool",
+  "classes": [
+    "PESGL_DRECRO_exserohilum rostratum",
+    "PESGL_MOESBU_smut",
+    "PESGL_PYRISP_ Pyricularia sp",
+    "PESGL_SCLPGR_Sclerospora graminicola",
+    "PESGL_healthy leaves"
+  ],
+  "metriques_test": {
+    "exactitude": 0.9,
+    "precision_macro": 0.828235294117647,
+    "rappel_macro": 0.86,
+    "f1_macro": 0.8301158301158301
+  },
+  "nb_images": {
+    "entrainement": 149,
+    "validation": 50,
+    "test": 50
+  },
+  "sources_donnees": [
+    "Zenodo - Image dataset of healthy and pathogen-affected pearl millet leaves (DOI 10.5281/zenodo.17086194)"
+  ],
+  "date": "2026-12-05 13:21"
+}
