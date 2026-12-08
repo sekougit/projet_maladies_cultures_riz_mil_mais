@@ -14,3 +14,4 @@ plotly>=5.20
 jupyter
 ipywidgets
 python-dotenv
+
