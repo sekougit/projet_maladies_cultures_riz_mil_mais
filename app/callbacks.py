@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import plotly.graph_objects as go
-from dash import Input, Output, State, dcc, html
+from dash import Input, Output, State, ctx, dcc, html
 from dash.exceptions import PreventUpdate
 
 from modeles import CULTURES, charger_meta, comparaison, est_disponible, figure
@@ -74,24 +74,43 @@ def enregistrer_callbacks(app):
                          f"F1 macro {m['f1_macro']:.3f}", className="ok")
 
     @app.callback(Output("apercu", "src"), Output("nom-fichier", "children"),
-                  Input("televersement", "contents"), State("televersement", "filename"))
-    def apercu(contents, nom):
-        if contents is None:
-            raise PreventUpdate
-        return contents, nom
+                  Input("televersement", "contents"), Input("memoire-diagnostic", "modified_timestamp"),
+                  State("televersement", "filename"), State("memoire-diagnostic", "data"))
+    def apercu(contents, _, nom, memoire):
+        if ctx.triggered_id == "televersement" and contents is not None:
+            return contents, nom
+        # Page actualisée : la photo n'est plus chargée, on réaffiche l'image analysée (redimensionnée)
+        if contents is None and memoire and memoire.get("resultat"):
+            return memoire["resultat"]["image_entree"], memoire.get("nom_fichier")
+        raise PreventUpdate
 
-    @app.callback(Output("resultat", "children"), Input("bouton-analyser", "n_clicks"),
-                  State("choix-culture", "value"), State("televersement", "contents"), prevent_initial_call=True)
-    def analyser(_, culture, contents):
+    @app.callback(Output("memoire-diagnostic", "data"), Input("bouton-analyser", "n_clicks"),
+                  State("choix-culture", "value"), State("televersement", "contents"),
+                  State("televersement", "filename"), prevent_initial_call=True)
+    def analyser(_, culture, contents, nom):
         if contents is None:
-            return html.P("Chargez d'abord une image.", className="alerte")
+            return {"erreur": "Chargez d'abord une image (après une actualisation de la page, la photo doit être "
+                              "chargée à nouveau pour une nouvelle analyse)."}
         if not est_disponible(culture):
-            return html.P("Le modèle de cette culture n'est pas encore entraîné.", className="alerte")
+            return {"erreur": "Le modèle de cette culture n'est pas encore entraîné."}
         try:
             image = decoder_upload(contents)
         except Exception:
-            return html.P("Fichier illisible : choisissez une image JPG ou PNG.", className="alerte")
-        r = predire(culture, image)
+            return {"erreur": "Fichier illisible : choisissez une image JPG ou PNG."}
+        try:
+            r = predire(culture, image)
+        except Exception as exc:
+            return {"erreur": f"Le modèle n'a pas pu être chargé ou exécuté : {exc}"}
+        return {"culture": culture, "nom_fichier": nom, "resultat": r}
+
+    @app.callback(Output("resultat", "children"), Input("memoire-diagnostic", "modified_timestamp"),
+                  State("memoire-diagnostic", "data"))
+    def afficher(_, memoire):
+        if not memoire:
+            return html.P("Le diagnostic s'affichera ici.", className="discret")
+        if memoire.get("erreur"):
+            return html.P(memoire["erreur"], className="alerte")
+        culture, r = memoire["culture"], memoire["resultat"]
         info = conseil(culture, r["classe"])
 
         avertissement = None

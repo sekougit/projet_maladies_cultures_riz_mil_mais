@@ -15,6 +15,9 @@ from layout import creer_layout  # noqa: E402
 
 app = dash.Dash(__name__, title="Diagnostic des maladies des cultures", suppress_callback_exceptions=True)
 server = app.server  # pour un déploiement avec gunicorn : gunicorn app:server
+# Icône de l'onglet : assets/favicon.ico (détectée par Dash) ; icône d'écran d'accueil sur téléphone :
+app.index_string = app.index_string.replace(
+    "{%favicon%}", '{%favicon%}\n        <link rel="apple-touch-icon" href="' + app.get_asset_url("apple-touch-icon.png") + '">')
 app.layout = creer_layout()
 enregistrer_callbacks(app)
 

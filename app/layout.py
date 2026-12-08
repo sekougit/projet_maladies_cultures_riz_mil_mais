@@ -19,6 +19,7 @@ def onglet_diagnostic():
                 id="choix-culture",
                 options=[{"label": nom, "value": cle} for cle, nom in CULTURES.items()],
                 value="mais", className="choix-culture", inputClassName="radio",
+                persistence=True, persistence_type="session",  # choix conservé si la page est actualisée
             ),
             html.Div(id="etat-modele", className="etat-modele"),
             html.H2("2. Charger une photo de feuille"),
@@ -32,8 +33,12 @@ def onglet_diagnostic():
         ]),
         html.Section(className="carte", children=[
             html.H2("3. Résultat"),
-            dcc.Loading(type="circle", children=html.Div(id="resultat", children=html.P(
-                "Le diagnostic s'affichera ici.", className="discret"))),
+            dcc.Loading(type="circle", children=[
+                # Dernier diagnostic, conservé dans le navigateur (sessionStorage) : il réapparaît si la page est
+                # actualisée et disparaît à la fermeture de l'onglet.
+                dcc.Store(id="memoire-diagnostic", storage_type="session"),
+                html.Div(id="resultat", children=html.P("Le diagnostic s'affichera ici.", className="discret")),
+            ]),
         ]),
     ])
 
@@ -42,6 +47,7 @@ def onglet_performances():
     return html.Div(className="carte", children=[
         html.H2("Performances des modèles sur le jeu de test"),
         dcc.Dropdown(id="choix-culture-perf", value="mais", clearable=False,
+                     persistence=True, persistence_type="session",
                      options=[{"label": nom, "value": cle} for cle, nom in CULTURES.items()]),
         html.Div(id="resume-modele", className="resume"),
         dash_table.DataTable(
@@ -77,10 +83,11 @@ def onglet_apropos():
 def creer_layout():
     return html.Div(className="page", children=[
         entete(),
-        dcc.Tabs(className="onglets", children=[
-            dcc.Tab(label="Diagnostic", children=onglet_diagnostic()),
-            dcc.Tab(label="Performances des modèles", children=onglet_performances()),
-            dcc.Tab(label="À propos", children=onglet_apropos()),
+        dcc.Tabs(id="onglets", value="diagnostic", className="onglets",
+                 persistence=True, persistence_type="session", children=[
+            dcc.Tab(label="Diagnostic", value="diagnostic", children=onglet_diagnostic()),
+            dcc.Tab(label="Performances des modèles", value="performances", children=onglet_performances()),
+            dcc.Tab(label="À propos", value="apropos", children=onglet_apropos()),
         ]),
         html.Footer("Projet informatique - Master 1 Intelligence Artificielle - Dakar Institute of Technology",
                     className="pied"),

@@ -63,9 +63,11 @@ class ModeleLite:
 
     def __init__(self, chemin):
         try:
-            from ai_edge_litert.interpreter import Interpreter
-        except ImportError:  # TensorFlow complet installé à la place de LiteRT
-            from tensorflow.lite import Interpreter
+            from ai_edge_litert.interpreter import Interpreter  # moteur léger (déploiement)
+        except ImportError:  # sinon, l'interpréteur inclus dans TensorFlow (environnement d'entraînement)
+            import tensorflow as tf
+
+            Interpreter = tf.lite.Interpreter
         # model_path : le fichier est projeté en mémoire (mmap) au lieu d'être copié en RAM
         self._interp = Interpreter(model_path=str(chemin), num_threads=int(os.environ.get("THREADS_MODELE", "2")))
         self._interp.allocate_tensors()
