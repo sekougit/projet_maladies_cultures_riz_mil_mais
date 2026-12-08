@@ -108,11 +108,11 @@ figcaption { font-size: 0.85rem; color: var(--gris); margin-top: 4px; }
 .bloc-figure { margin: 0; text-align: center; padding: 0 14px; }
 .bloc-figure img { width: 100%; border: 1px solid #e0e6dc; border-radius: 6px; }
 .titre-figure { font-size: 1rem; font-weight: 600; color: var(--vert); margin: 0 0 8px; }
-.zone-matrice { grid-area: matrice; border-right: 4px solid #5b9bd5; display: flex; flex-direction: column; justify-content: center; }
+.zone-matrice { grid-area: matrice; border-right: 4px solid #2e7d32; display: flex; flex-direction: column; justify-content: center; }
 .zone-matrice .titre-figure { order: -1; }
-.zone-courbes { grid-area: courbes; border-bottom: 4px solid #5b9bd5; padding-bottom: 16px; }
+.zone-courbes { grid-area: courbes; border-bottom: 4px solid #2e7d32; padding-bottom: 16px; }
 .zone-comparaison { grid-area: comparaison; }
-.zone-gradcam { grid-area: gradcam; border-top: 4px solid #5b9bd5; padding-top: 16px; }
+.zone-gradcam { grid-area: gradcam; border-top: 4px solid #2e7d32; padding-top: 16px; }
 @media (max-width: 800px) {
   .disposition-perf { grid-template-columns: 1fr; grid-template-areas: "matrice" "courbes" "comparaison" "gradcam"; }
   .zone-matrice { border-right: none; border-bottom: 4px solid #5b9bd5; padding-bottom: 16px; }
