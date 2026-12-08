@@ -1,9 +1,8 @@
-# Dépendances de l'application seule (déploiement Render).
-# Les notebooks utilisent requirements.txt.
-# IMPORTANT : mettez ici les MÊMES versions de tensorflow et keras que celles utilisées pour entraîner
-# (vérifier avec : pip show tensorflow keras), sinon le chargement des modèles .keras peut échouer.
-tensorflow-cpu==2.20.0
-keras==3.15.1
+# Dépendances de l'application seule (déploiement Render, instance de 512 Mo).
+# Les modèles sont au format TensorFlow Lite (.tflite, produits par scripts/convertir_tflite.py) :
+# le moteur LiteRT suffit, TensorFlow n'est pas installé (environ 300 Mo de RAM au lieu de 900).
+# Les notebooks et la conversion utilisent requirements.txt.
+ai-edge-litert==2.4.1
 numpy
 pandas
 pillow
@@ -11,3 +10,4 @@ matplotlib
 dash==2.18.2
 plotly
 gunicorn
+python-dotenv

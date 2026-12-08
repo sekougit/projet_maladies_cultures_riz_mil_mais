@@ -72,34 +72,44 @@ python app/app.py
 
 puis ouvrir <http://127.0.0.1:8050>.
 
-## Déploiement sur Render
+## Déploiement sur Render (instance de 512 Mo)
 
-Les modèles (`models/*.keras`, exclus de Git) restent sur Google Drive. L'application lit chaque modèle **directement depuis son lien** au premier diagnostic de la culture, le garde en mémoire et ne le conserve pas sur le disque du serveur. En local, si `models/<culture>_best.keras` existe, il est utilisé à la place du lien.
+TensorFlow complet demande environ 900 Mo de RAM avec un seul modèle : trop pour une instance de 512 Mo. Les modèles sont donc **convertis en TensorFlow Lite** (poids quantifiés en int8) et l'application n'utilise que le moteur **LiteRT** (`ai-edge-litert`), sans TensorFlow. Pic mesuré : environ 400 Mo avec les trois modèles chargés et une photo de 12 Mpx.
 
-### Ce qui va sur GitHub et ce qui reste sur Google Drive
+Le fichier `.tflite` contient le prétraitement, le réseau et les cartes d'activation de classe (CAM, Zhou et al., 2016). Pour une architecture « GAP + Dense », la CAM est le cas particulier que Grad-CAM généralise (Selvaraju et al., 2017).
 
-| Élément | GitHub | Google Drive | Nécessaire à l'application en ligne |
+### 1. Convertir les modèles (Colab)
+
+Après l'export des notebooks (`models/<culture>_best.keras` et `_meta.json` sur le Drive) :
+
+```python
+from google.colab import drive
+drive.mount('/content/drive')
+!python /content/drive/MyDrive/projet_maladies_cultures/scripts/convertir_tflite.py
+```
+
+Le script écrit `models/<culture>_best.tflite` et compare Keras et TFLite sur 60 images de `data/<culture>/`. Si la classe prédite diffère sur plus de 2 % des images, relancer pour cette culture avec `--float16`, par exemple `convertir_tflite.py riz --float16` (plus fidèle, mais environ 80 Mo de RAM en plus pour ResNet50).
+
+### 2. Ce qui va sur GitHub et ce qui reste sur Google Drive
+
+| Élément | GitHub | Google Drive | Nécessaire en ligne |
 |---|---|---|---|
-| `app/`, `render.yaml`, `requirements*.txt`, `scripts/`, `notebooks/` | oui | - | oui (sauf notebooks et scripts) |
-| `models/<culture>_meta.json`, `models/liens_modeles.json` | oui | - | **oui** |
+| `app/`, `wsgi.py`, `render.yaml`, `requirements-deploy.txt`, `.python-version` | oui | - | **oui** |
+| `models/<culture>_meta.json`, `.env.example` | oui | - | **oui** |
+| `.env` (liens des modèles) | **non** (`.gitignore`) | - | **oui** : valeurs saisies dans Render |
 | `results/<culture>/comparaison_modeles.csv`, `figures/`, `history/` | oui | - | oui (onglet Performances) |
-| `models/<culture>_best.keras` | non (`.gitignore`) | **oui, partagé par lien** | **oui** : lu via son lien |
-| `data/` (images), `results/<culture>/checkpoints/` | non | oui | non |
+| `models/<culture>_best.tflite` | non (`.gitignore`) | **oui, partagé par lien** | **oui** |
+| `models/<culture>_best.keras`, `data/`, `results/*/checkpoints/` | non | oui | non |
 
-### Étapes
+### 3. Étapes
 
-1. **Drive** : pour chaque `models/<culture>_best.keras` : clic droit > **Partager** > « Toute personne disposant du lien », Lecteur > **Copier le lien**.
-2. **Liens** : les coller dans `models/liens_modeles.json` (ou, dans Render > Environment, les variables `MODELE_URL_MAIS`, `MODELE_URL_RIZ`, `MODELE_URL_MIL`, prioritaires).
+1. **Drive** : pour chaque `models/<culture>_best.tflite` : clic droit > **Partager** > « Toute personne disposant du lien », Lecteur > **Copier le lien**.
+2. **Liens** : copier `.env.example` en `.env` et y coller les liens (`MODELE_URL_MAIS`, `MODELE_URL_RIZ`, `MODELE_URL_MIL`). Le fichier `.env` n'est pas poussé sur GitHub. Sur Render : Environment > **Add from .env** (ou Secret Files > `.env`).
 3. **GitHub** : copier depuis le Drive `models/*_meta.json` et `results/<culture>/` (sauf `checkpoints/`), puis `git add .`, `git commit`, `git push`.
-4. **Render** : New > Blueprint > choisir le dépôt > Apply.
-5. **Vérifier** : au premier diagnostic d'une culture, les journaux affichent `[riz] chargement du modèle depuis son lien ...`. Cette première analyse prend quelques dizaines de secondes ; les suivantes sont immédiates.
+4. **Render** (Settings) : Build Command `pip install -r requirements-deploy.txt` ; Start Command `gunicorn wsgi:server --workers 1 --threads 2 --timeout 180 --bind 0.0.0.0:$PORT` ; Environment : `PYTHON_VERSION=3.11.9`, `MALLOC_ARENA_MAX=2` et les trois `MODELE_URL_...`.
+5. **Vérifier** : au premier diagnostic d'une culture, les journaux affichent `[riz] chargement du modèle depuis son lien ...`. Le modèle est ensuite gardé dans le dossier temporaire du serveur jusqu'au prochain redémarrage.
 
-Après un réentraînement : remplacer le fichier sur le Drive **en gardant le même lien** (clic droit > Gérer les versions), committer le nouveau `meta.json` et les figures, puis redéployer (ou redémarrer le service pour vider la mémoire).
-
-### Mémoire et versions
-
-- RAM mesurée : environ 0,7 à 0,9 Go dès le premier modèle, environ 1 Go avec les trois : instance **Standard (2 Go)** nécessaire.
-- `tensorflow-cpu` et `keras` dans `requirements-deploy.txt` doivent avoir **les mêmes versions** que l'entraînement (`!pip show tensorflow keras` dans Colab).
+Après un réentraînement : reconvertir, remplacer le `.tflite` sur le Drive **en gardant le même lien** (clic droit > Gérer les versions), committer le nouveau `meta.json` et les figures, puis redéployer.
 
 ### Test local
 
@@ -108,7 +118,7 @@ pip install -r requirements-deploy.txt
 python app/app.py
 ```
 
-Sans fichier `.keras` dans `models/`, l'application lit les modèles depuis leurs liens. `python scripts/telecharger_modeles.py` permet, si besoin, de les copier dans `models/` pour travailler hors ligne.
+L'application cherche `models/<culture>_best.tflite`, puis `models/<culture>_best.keras` (TensorFlow requis), puis le lien. `python scripts/telecharger_modeles.py` copie les modèles dans `models/` pour travailler hors ligne.
 
 ## Méthodologie (résumé)
 

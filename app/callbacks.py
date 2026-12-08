@@ -103,7 +103,7 @@ def enregistrer_callbacks(app):
         images = [html.Figure([html.Img(src=r["image_entree"]), html.Figcaption("Image analysée")])]
         if r["gradcam"]:
             images.append(html.Figure([html.Img(src=r["gradcam"]),
-                                       html.Figcaption("Grad-CAM : zones déterminantes pour la décision")]))
+                                       html.Figcaption("Carte d'activation (CAM) : zones déterminantes pour la décision")]))
 
         return html.Div([
             html.Div(className="diagnostic", children=[

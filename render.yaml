@@ -1,16 +1,24 @@
 # Blueprint Render : https://render.com/docs/blueprint-spec
-# Les modèles (.keras, exclus de Git) sont lus directement depuis leurs liens Google Drive au premier diagnostic,
-# à partir des liens de models/liens_modeles.json (ou des variables MODELE_URL_MAIS / _RIZ / _MIL).
+# Les modèles sont au format TensorFlow Lite (scripts/convertir_tflite.py) et lus depuis leurs liens Google Drive
+# (variables MODELE_URL_MAIS / _RIZ / _MIL, à définir dans Render : Environment ou Secret File .env)
+# au premier diagnostic de chaque culture.
+# Sans TensorFlow, l'application tient dans une instance de 512 Mo (pic mesuré : environ 400 Mo avec les 3 modèles).
 services:
   - type: web
     name: diagnostic-maladies-cultures
     runtime: python
-    plan: standard            # 2 Go de RAM : nécessaire pour TensorFlow (512 Mo = arrêt faute de mémoire)
+    plan: starter             # 512 Mo
     buildCommand: pip install -r requirements-deploy.txt
-    startCommand: gunicorn --chdir app app:server --workers 1 --threads 2 --timeout 180 --bind 0.0.0.0:$PORT
+    startCommand: gunicorn wsgi:server --workers 1 --threads 2 --timeout 180 --bind 0.0.0.0:$PORT
     healthCheckPath: /
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
-      - key: TF_CPP_MIN_LOG_LEVEL
+      - key: MODELE_URL_MAIS      # valeurs saisies dans le tableau de bord Render, jamais dans Git
+        sync: false
+      - key: MODELE_URL_RIZ
+        sync: false
+      - key: MODELE_URL_MIL
+        sync: false
+      - key: MALLOC_ARENA_MAX     # limite la fragmentation mémoire entre les fils de gunicorn
         value: "2"

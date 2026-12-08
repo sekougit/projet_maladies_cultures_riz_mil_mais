@@ -10,7 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 from matplotlib import colormaps  # noqa: E402
 
-from modeles import charger_modele  # noqa: E402
+from modeles import ModeleLite, charger_modele  # noqa: E402
 
 _PRETRAITEMENTS = None
 
@@ -44,15 +44,31 @@ def image_en_base64(image, format_="PNG"):
     return f"data:image/{format_.lower()};base64," + base64.b64encode(tampon.getvalue()).decode()
 
 
-def preparer(image, meta):
-    import tensorflow as tf
+def redimensionner(image, taille):
+    """Redimensionnement bilinéaire identique à tf.image.resize (pixels centrés, sans anticrénelage),
+    écrit en NumPy pour ne pas dépendre de TensorFlow. Renvoie un tableau float32 (taille, taille, 3)."""
+    src = np.asarray(image, dtype=np.uint8)
+    h, w = src.shape[:2]
 
-    taille = meta["img_size"]
-    # Redimensionnement identique à l'entraînement (tf.image.resize, bilinéaire)
-    img = tf.image.resize(np.asarray(image, dtype="float32"), (taille, taille)).numpy()
-    img = np.clip(img, 0, 255)
-    x = pretraitements()[meta["architecture"]](img[None].copy())
-    return img.astype("uint8"), x
+    def axe(n_entree):
+        pos = (np.arange(taille, dtype=np.float64) + 0.5) * (n_entree / taille) - 0.5
+        bas = np.floor(pos)
+        poids = (pos - bas).astype(np.float32)
+        i0 = np.clip(bas, 0, n_entree - 1).astype(np.int64)
+        i1 = np.clip(np.ceil(pos), 0, n_entree - 1).astype(np.int64)
+        return i0, i1, poids
+
+    y0, y1, wy = axe(h)
+    x0, x1, wx = axe(w)
+    haut = src[y0][:, x0].astype(np.float32) * (1 - wx[None, :, None]) + src[y0][:, x1] * wx[None, :, None]
+    bas = src[y1][:, x0].astype(np.float32) * (1 - wx[None, :, None]) + src[y1][:, x1] * wx[None, :, None]
+    return np.clip(haut * (1 - wy[:, None, None]) + bas * wy[:, None, None], 0, 255)
+
+
+def preparer(image, meta):
+    """Renvoie l'image redimensionnée (uint8, pour l'affichage) et l'entrée du modèle (0-255, float32)."""
+    img = redimensionner(image, int(meta["img_size"]))
+    return img.astype("uint8"), img
 
 
 def gradcam(modele, x, nom_couche, classe):
@@ -76,11 +92,21 @@ def superposer(img, cam, alpha=0.4):
     return Image.fromarray(np.uint8(np.clip(melange, 0, 1) * 255))
 
 
+def carte_activation(cartes, classe):
+    """Carte d'activation de classe (CAM) calculée dans le modèle TFLite : ReLU puis normalisation."""
+    cam = np.maximum(cartes[..., classe], 0)
+    return cam / (cam.max() + 1e-8)
+
+
 def predire(culture, image):
     """Renvoie un dictionnaire : classes, probabilités, classe prédite, confiance, images (base64)."""
     modele, meta = charger_modele(culture)
     img, x = preparer(image, meta)
-    proba = np.asarray(modele(x, training=False))[0]
+    if isinstance(modele, ModeleLite):
+        proba, cartes = modele.executer(x)
+    else:
+        x = pretraitements()[meta["architecture"]](x[None].copy())
+        proba, cartes = np.asarray(modele(x, training=False))[0], None
     k = int(proba.argmax())
     resultat = {
         "classes": meta["classes"],
@@ -92,8 +118,12 @@ def predire(culture, image):
         "gradcam": None,
     }
     try:
-        cam = gradcam(modele, x, meta["couche_gradcam"], k)
-        resultat["gradcam"] = image_en_base64(superposer(img, cam))
-    except Exception as exc:  # Grad-CAM est un complément : la prédiction reste affichée
+        if isinstance(modele, ModeleLite):
+            cam = carte_activation(cartes, k) if cartes is not None else None
+        else:
+            cam = gradcam(modele, x, meta["couche_gradcam"], k)
+        if cam is not None:
+            resultat["gradcam"] = image_en_base64(superposer(img, cam))
+    except Exception as exc:  # la carte est un complément : la prédiction reste affichée
         resultat["erreur_gradcam"] = str(exc)
     return resultat

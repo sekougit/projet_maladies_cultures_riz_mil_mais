@@ -5,7 +5,6 @@ Pour les gros fichiers, Google renvoie d'abord une page d'avertissement (pas d'a
 le formulaire de cette page est lu pour obtenir le fichier.
 """
 import html.parser
-import json
 import os
 import re
 import shutil
@@ -15,23 +14,36 @@ from pathlib import Path
 
 TAILLE_MIN = 100_000  # un vrai modèle fait plusieurs Mo ; en dessous, c'est une page d'erreur
 DRIVE_DOWNLOAD = "https://drive.usercontent.google.com/download"
-FICHIER_LIENS = Path(__file__).resolve().parent.parent / "models" / "liens_modeles.json"
+RACINE = Path(__file__).resolve().parent.parent
+
+# Noms des variables qui contiennent les liens des modèles (valeurs dans le fichier .env, jamais dans le code)
+VARIABLES_LIENS = {
+    "mais": "MODELE_URL_MAIS",
+    "riz": "MODELE_URL_RIZ",
+    "mil": "MODELE_URL_MIL",
+}
+
+
+def _charger_env():
+    """Charge le fichier .env (non versionné) : à la racine du projet en local, ou fichier secret Render.
+    Une variable déjà définie (par exemple dans Render > Environment) n'est pas écrasée."""
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return
+    for fichier in (RACINE / ".env", Path("/etc/secrets/.env")):
+        if fichier.exists():
+            load_dotenv(fichier, override=False)
+
+
+_charger_env()
 
 
 def lien_modele(culture):
-    """Lien du modèle : variable MODELE_URL_<CULTURE>, sinon models/liens_modeles.json, sinon None."""
-    url = os.environ.get(f"MODELE_URL_{culture.upper()}")
-    if url:
-        return url
-    if FICHIER_LIENS.exists():
-        try:
-            url = json.loads(FICHIER_LIENS.read_text(encoding="utf-8")).get(culture, "")
-        except ValueError:
-            url = ""
-        if isinstance(url, str) and url.startswith("http"):
-            return url
-    base = os.environ.get("MODELES_BASE_URL")
-    return f"{base.rstrip('/')}/{culture}_best.keras" if base else None
+    """Lien du modèle lu dans la variable d'environnement correspondante (voir VARIABLES_LIENS), ou None."""
+    nom = VARIABLES_LIENS.get(culture, f"MODELE_URL_{culture.upper()}")
+    url = os.environ.get(nom, "").strip().strip('"').strip("'")
+    return url if url.startswith("http") else None
 
 
 def id_google_drive(url):
@@ -91,8 +103,18 @@ def telecharger(url, destination):
     if temporaire.stat().st_size < TAILLE_MIN:
         temporaire.unlink()
         raise RuntimeError(f"fichier trop petit, le lien ne pointe probablement pas vers le modèle : {url}")
-    with open(temporaire, "rb") as f:
-        if f.read(2) != b"PK":  # un fichier .keras est une archive zip
-            temporaire.unlink()
-            raise RuntimeError("le fichier téléchargé n'est pas un modèle .keras (archive zip attendue)")
+    if format_modele(temporaire) is None:
+        temporaire.unlink()
+        raise RuntimeError("le fichier téléchargé n'est ni un modèle .tflite ni un modèle .keras")
     temporaire.replace(destination)
+
+
+def format_modele(chemin):
+    """'tflite', 'keras' ou None, d'après le contenu du fichier (et non son nom)."""
+    with open(chemin, "rb") as f:
+        entete = f.read(8)
+    if entete[4:8] == b"TFL3":  # identifiant des fichiers TensorFlow Lite
+        return "tflite"
+    if entete[:2] == b"PK":  # un fichier .keras est une archive zip
+        return "keras"
+    return None
