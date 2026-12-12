@@ -71,6 +71,7 @@ python app/app.py
 ```
 
 lien application : https://projet-maladies-cultures-riz-mil-mais.onrender.com/
+
 Lien image test : https://drive.google.com/drive/folders/1fLcVuk-b4SDMM5zAxYQ3JlDz4AjJPude?usp=sharing
 
 ## Déploiement sur Render (instance de 512 Mo)
