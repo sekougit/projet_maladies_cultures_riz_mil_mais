@@ -70,7 +70,8 @@ Une fois au moins un modèle entraîné (les fichiers de `models/` peuvent être
 python app/app.py
 ```
 
-puis ouvrir <http://127.0.0.1:8050>.
+lien application : https://projet-maladies-cultures-riz-mil-mais.onrender.com/
+Lien image test : https://drive.google.com/drive/folders/1fLcVuk-b4SDMM5zAxYQ3JlDz4AjJPude?usp=sharing
 
 ## Déploiement sur Render (instance de 512 Mo)
 
